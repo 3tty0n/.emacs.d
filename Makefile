@@ -20,9 +20,13 @@ recompile-packages:
 	$(EMACS) -Q --batch --eval '(progn (require (quote package)) (package-initialize) (package-recompile-all))'
 	$(MAKE) quickstart
 
-# Startup time (in a real frame; batch mode skips GUI-only setup).
+# Startup time (in a real frame; batch mode skips GUI-only setup).  GUI Emacs
+# sends `message' to the frame, not stdout, so the result goes through a file.
 profile:
-	$(EMACS) --eval '(run-with-timer 3 nil (lambda () (message "init: %s" (emacs-init-time)) (kill-emacs)))' 2>&1 | grep -a "init:" || true
+	@rm -f /tmp/emacs-init-time.txt
+	$(EMACS) --eval '(run-with-timer 5 nil (lambda () (with-temp-file "/tmp/emacs-init-time.txt" (insert (format "Emacs loaded in %s with %d GCs" (emacs-init-time) gcs-done))) (run-at-time 0.3 nil (lambda () (kill-emacs)))))' >/dev/null 2>&1
+	@cat /tmp/emacs-init-time.txt 2>/dev/null || echo "profile failed: no timing file"
+	@rm -f /tmp/emacs-init-time.txt
 
 clean:
-	$(RM) $(ELC) package-quickstart.elc
+	$(RM) $(ELC) package-quickstart.elc early-init.elc

@@ -1,5 +1,13 @@
 ;;; early-init.el --- Early startup tweaks -*- lexical-binding: t -*-
 
+;; Optional startup profiling: set MY_PROFILE_INIT=1 (and optionally
+;; MY_PROFILE_INIT_OUTPUT) to time every `load' during startup; the report is
+;; written once startup settles.  Costs nothing when unset.
+(when (getenv "MY_PROFILE_INIT")
+  (load (expand-file-name "site-lisp/my-init-profile"
+                          user-emacs-directory)
+        nil 'nomessage))
+
 ;; Defer garbage collection while starting; restored in `emacs-startup-hook'.
 (setq gc-cons-threshold most-positive-fixnum
       gc-cons-percentage 0.6

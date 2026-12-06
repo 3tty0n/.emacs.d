@@ -760,7 +760,9 @@ replaced by spaces."
   :defer 0.5
   :config
   (which-key-setup-minibuffer)
-  (setq which-key-idle-delay 0.4
+  ;; 0.4s popped up mid-thought during typing pauses; the Emacs default of 1s
+  ;; keeps the hint useful without interrupting the flow.
+  (setq which-key-idle-delay 1.0
         which-key-idle-secondary-delay 0.05)
   (which-key-mode 1))
 
@@ -1351,7 +1353,9 @@ the children of class at point."
 ;; rainbow delimiters
 (use-package rainbow-delimiters
   :ensure t
-  :hook (prog-mode . rainbow-delimiters-mode)
+  ;; Route through the wrapper so elisp buffers and large/remote buffers skip
+  ;; it, like whitespace and highlight-indent-guides above.
+  :hook (prog-mode . my-enable-rainbow-delimiters)
   :config
   (defun my-enable-rainbow-delimiters ()
     (unless (derived-mode-p 'emacs-lisp-mode)

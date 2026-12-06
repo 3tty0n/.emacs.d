@@ -31,3 +31,37 @@ $ cd ~/.emacs.d && make
 Run it after editing the config or installing/removing packages; stale `.elc`
 files are ignored automatically (`load-prefer-newer`).
 `make profile` prints the startup time.
+
+## Package installation
+
+`use-package` records missing packages without contacting archives at startup,
+including declarations without an explicit `:ensure t`. After startup, missing
+packages are installed when their feature, file, or command is first requested.
+Built-in packages are already available; local packages use `:ensure nil` to opt
+out. Byte-compilation does not install packages; the compiled configuration
+retains the same on-demand installation behavior.
+
+### Why an extension is needed
+
+Standard `use-package` `:defer` / `:commands` delay loading, not installation:
+`:ensure` still installs during declaration evaluation (or byte-compilation).
+Setting `use-package-always-ensure` to nil and using `:ensure nil` avoids automatic
+installation entirely, but does not preserve installation on first use.
+
+`site-lisp/my-lazy-package.el` therefore extends the documented
+`use-package-ensure-function` option. It delegates installation, dependency
+resolution, pinning, and archive refresh to `use-package-ensure-elpa` / package.el.
+The only change to the standard `:ensure` handler is to retain the selected ensure
+function at runtime when byte-compiling, rather than installing during the build.
+Missing features/files use `require` / `load` advice; commands retain standard
+autoloads with a first-use wrapper. Advising `autoload-do-load` alone cannot
+intercept the evaluator's C autoload path.
+
+References: [installing packages](https://www.gnu.org/software/emacs/manual/html_node/use-package/Installing-packages.html),
+[deferring loading](https://www.gnu.org/software/emacs/manual/html_node/use-package/Deferring-loading.html).
+
+Run the offline installation tests with:
+
+```shell
+emacs -Q --batch -l tests/package-install-tests.el -f ert-run-tests-batch-and-exit
+```
